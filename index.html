@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>LiveKaro · premium mobile</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; }
+    html, body { height:100%; overflow:hidden; background:#0b0b1a; display:flex; justify-content:center; align-items:center; }
+    .phone { width:100%; max-width:390px; height:100vh; max-height:844px; background:#121212; border-radius:0; overflow:hidden; position:relative; box-shadow:0 30px 80px rgba(108,77,255,0.25); margin:0 auto; }
+    @media (min-width:450px) { .phone { border-radius:44px; height:92vh; max-height:820px; } }
+    .app { width:100%; height:100%; position:relative; background:#121212; overflow:hidden; display:flex; flex-direction:column; }
+    .pages { flex:1; position:relative; overflow:hidden; }
+    .page { position:absolute; top:0; left:0; width:100%; height:100%; padding:16px 16px 0; overflow-y:auto; overflow-x:hidden; background:#121212; opacity:0; pointer-events:none; transition:opacity 0.35s cubic-bezier(0.2,0.9,0.3,1), transform 0.35s cubic-bezier(0.2,0.9,0.3,1); transform:scale(0.96) translateY(8px); }
+    .page.active { opacity:1; pointer-events:auto; transform:scale(1) translateY(0); }
+    .page::-webkit-scrollbar { width:0; }
+    .bottom-nav { flex-shrink:0; height:76px; background:rgba(18,18,30,0.88); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border-top:1px solid rgba(255,77,141,0.06); display:flex; justify-content:space-around; align-items:center; padding:4px 0 6px; }
+    .nav-item { color:#8888aa; font-size:22px; background:transparent; border:none; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; transition:0.2s; padding:4px 12px; border-radius:30px; position:relative; }
+    .nav-item i { transition:0.2s; font-size:24px; }
+    .nav-item span { font-size:9px; font-weight:600; letter-spacing:0.3px; color:#a0a0c0; }
+    .nav-item.active i { color:#FF4D8D; text-shadow:0 0 24px #FF4D8D; }
+    .nav-item.active span { color:#FF6AA2; }
+    .nav-item .active-dot { width:6px; height:6px; border-radius:50%; background:#FF4D8D; margin-top:2px; opacity:0; transition:0.2s; }
+    .nav-item.active .active-dot { opacity:1; }
+    .glass { background:rgba(26,26,46,0.5); backdrop-filter:blur(16px) saturate(180%); -webkit-backdrop-filter:blur(16px) saturate(180%); border:1px solid rgba(255,255,255,0.04); border-radius:24px; box-shadow:0 8px 32px rgba(0,0,0,0.5); }
+    .glass-input { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:60px; padding:16px 22px; width:100%; color:#fff; font-size:16px; backdrop-filter:blur(8px); transition:0.2s; }
+    .glass-input:focus { outline:none; border-color:#FF4D8D; box-shadow:0 0 30px rgba(255,77,141,0.1); }
+    .btn-primary { background:linear-gradient(135deg,#FF4D8D,#A855F7); border:none; color:#fff; padding:16px 28px; border-radius:60px; font-weight:700; font-size:17px; box-shadow:0 8px 32px rgba(255,77,141,0.25); transition:0.2s; cursor:pointer; width:100%; text-align:center; }
+    .btn-primary:active { transform:scale(0.96); }
+    .btn-gold { background:linear-gradient(135deg,#FFD700,#FF8C00); box-shadow:0 8px 32px rgba(255,215,0,0.25); }
+    .social-icon i { font-size:28px; margin:0 8px; color:#aaa; transition:0.2s; cursor:pointer; }
+    .social-icon i:active { color:#FF4D8D; transform:scale(0.9); }
+    /* splash */
+    #splash { display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(circle at 30% 30%,#1A1A2E,#0b0b1a 80%); text-align:center; padding:20px; opacity:1; pointer-events:auto; transform:none; }
+    #splash .logo { font-size:72px; font-weight:800; background:linear-gradient(135deg,#FF4D8D,#A855F7,#6C4DFF); -webkit-background-clip:text; -webkit-text-fill-color:transparent; animation:pulseGlow 2s infinite alternate; }
+    @keyframes pulseGlow { 0%{filter:drop-shadow(0 0 10px #FF4D8D);} 100%{filter:drop-shadow(0 0 40px #A855F7);} }
+    .floating-hearts { font-size:32px; color:#FF4D8D; animation:floatUp 2.6s infinite alternate; }
+    @keyframes floatUp { 0%{transform:translateY(0) scale(1);opacity:0.6;} 100%{transform:translateY(-18px) scale(1.15);opacity:1;} }
+    .splash-tagline { color:#ccccee; font-weight:300; letter-spacing:3px; background:rgba(255,255,255,0.02); backdrop-filter:blur(4px); padding:10px 24px; border-radius:60px; border:1px solid rgba(255,77,141,0.12); margin:16px 0 28px; }
+    .story-ring { width:68px; height:68px; border-radius:50%; padding:3px; background:linear-gradient(135deg,#FF4D8D,#A855F7); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .story-ring img { width:100%; height:100%; border-radius:50%; border:3px solid #121212; object-fit:cover; background:#2a1a3a; }
+    .feed-card { background:rgba(26,26,46,0.4); backdrop-filter:blur(12px); border-radius:24px; padding:14px; margin-bottom:14px; border:1px solid rgba(255,255,255,0.02); }
+    .feed-img { width:100%; border-radius:18px; height:170px; display:flex; align-items:center; justify-content:center; color:#888; font-size:14px; background:linear-gradient(135deg,#2a1a3a,#1a1a2e); overflow:hidden; }
+    .feed-img img { width:100%; height:100%; object-fit:cover; }
+    .badge-glow { background:linear-gradient(135deg,#FF4D8D,#A855F7); padding:2px 14px; border-radius:40px; font-size:9px; font-weight:700; color:#fff; box-shadow:0 0 20px rgba(255,77,141,0.15); }
+    .flex { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .space { justify-content:space-between; }
+    .mt-2 { margin-top:12px; }
+    .mb-2 { margin-bottom:12px; }
+    .w-100 { width:100%; }
+    .reel-box { background:radial-gradient(circle at 30% 30%,#2a1a3a,#0f0f1f); border-radius:28px; height:340px; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:10px 0; position:relative; overflow:hidden; }
+    .reel-box video { width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; }
+    .profile-cover { height:110px; background:linear-gradient(135deg,#6C4DFF,#A855F7); border-radius:24px 24px 0 0; overflow:hidden; }
+    .profile-cover img { width:100%; height:100%; object-fit:cover; }
+    .profile-avatar { width:80px; height:80px; border-radius:50%; border:4px solid #FF4D8D; margin-top:-40px; background:#2a1a3a; display:flex; align-items:center; justify-content:center; font-size:32px; color:#FF4D8D; overflow:hidden; }
+    .profile-avatar img { width:100%; height:100%; object-fit:cover; }
+    .bubble-left { background:rgba(255,255,255,0.04); backdrop-filter:blur(8px); border-radius:22px 22px 22px 6px; padding:10px 16px; max-width:80%; border:1px solid rgba(255,255,255,0.02); color:#ddd; }
+    .bubble-right { background:linear-gradient(135deg,#FF4D8D,#A855F7); border-radius:22px 22px 6px 22px; padding:10px 16px; max-width:80%; color:#fff; margin-left:auto; }
+    .page-scroll { height:100%; overflow-y:auto; padding-bottom:80px; }
+    .page-scroll::-webkit-scrollbar { width:0; }
+    .get-started { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; padding:20px; }
+    .get-started .illustration { font-size:80px; margin-bottom:20px; }
+    .coin-badge { background:rgba(255,215,0,0.12); padding:4px 14px; border-radius:40px; border:1px solid rgba(255,215,0,0.15); color:#FFD700; font-size:13px; font-weight:600; }
+    .avatar-sm { width:40px; height:40px; border-radius:50%; object-fit:cover; background:#2a1a3a; flex-shrink:0; }
+    .chat-avatar { width:48px; height:48px; border-radius:50%; object-fit:cover; background:#2a1a3a; }
+    /* status bar spacer */
+    .status-bar { height:8px; flex-shrink:0; }
+    @media (min-width:450px) { .status-bar { height:12px; } }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div class="app">
+    <div class="pages">
+      <!-- SPLASH -->
+      <div id="splash" class="page active" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,#1A1A2E,#0b0b1a 80%);text-align:center;padding:20px;">
+        <div class="logo">LiveKaro</div>
+        <div style="margin:12px 0;"><span class="floating-hearts"><i class="fas fa-heart"></i></span><span class="floating-hearts" style="animation-delay:0.6s;margin:0 10px;"><i class="fas fa-heart"></i></span><span class="floating-hearts" style="animation-delay:1.2s;"><i class="fas fa-heart"></i></span></div>
+        <div class="splash-tagline">Meet • Chat • Share</div>
+        <div style="margin-top:20px;color:#555;font-size:12px;">✨ premium romantic social</div>
+      </div>
+
+      <!-- GET STARTED -->
+      <div id="getstarted" class="page"><div class="get-started">
+        <div class="illustration">🌹</div>
+        <h1 style="color:#fff;font-weight:700;font-size:32px;margin-bottom:6px;">Welcome to LiveKaro</h1>
+        <p style="color:#8888aa;max-width:280px;margin-bottom:30px;">The premium social experience where romance meets luxury</p>
+        <button class="btn-primary" style="max-width:220px;" onclick="showPage('login')">GET STARTED</button>
+      </div></div>
+
+      <!-- LOGIN -->
+      <div id="login" class="page" style="display:flex;flex-direction:column;justify-content:center;padding:20px;">
+        <div style="text-align:center;font-size:48px;margin-bottom:4px;">🌹</div>
+        <h2 style="color:#fff;font-weight:700;margin:4px 0 2px;">Welcome back</h2>
+        <p style="color:#8888aa;margin-bottom:16px;">sign in to continue</p>
+        <div class="glass" style="padding:20px 16px;">
+          <input class="glass-input" placeholder="Phone number" value="+91 98765 43210">
+          <div style="margin:12px 0;"><input class="glass-input" type="password" placeholder="Password" value="••••••••"></div>
+          <div class="flex space" style="margin:4px 0 14px;"><label style="color:#aaa;font-size:13px;"><input type="checkbox" checked> Remember</label><span style="color:#FF6AA2;font-size:13px;cursor:pointer;">Forgot?</span></div>
+          <button class="btn-primary" onclick="showPage('home')"><i class="fas fa-arrow-right"></i> Login</button>
+          <div class="flex" style="justify-content:center;margin:14px 0 4px;"><span class="social-icon"><i class="fab fa-google"></i></span><span class="social-icon"><i class="fab fa-apple"></i></span><span class="social-icon"><i class="fas fa-phone"></i></span></div>
+          <p style="color:#777;font-size:13px;text-align:center;">OTP verification available</p>
+          <div style="text-align:center;margin-top:10px;"><span style="color:#aaa;">New here? </span><span style="color:#FF4D8D;font-weight:600;cursor:pointer;" onclick="showPage('register')">Create Account</span></div>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="register" class="page" style="display:flex;flex-direction:column;justify-content:center;padding:20px;">
+        <h2 style="color:#fff;font-weight:700;">Create account</h2>
+        <p style="color:#8888aa;margin-bottom:12px;">join the premium circle</p>
+        <div class="glass" style="padding:16px;max-height:70vh;overflow-y:auto;">
+          <div class="flex" style="margin-bottom:10px;"><div style="background:#2a1a3a;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#FF4D8D;font-size:24px;border:2px solid #FF4D8D;overflow:hidden;"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face" style="width:100%;height:100%;object-fit:cover;"></div><span style="color:#aaa;font-size:12px;">profile photo</span></div>
+          <input class="glass-input" placeholder="Full Name" value="Luna Rose">
+          <div style="margin:8px 0;"><input class="glass-input" placeholder="Username" value="@lunarose"></div>
+          <input class="glass-input" placeholder="Phone" value="+91 98765 43210">
+          <div style="margin:8px 0;display:flex;gap:8px;"><input class="glass-input" placeholder="Age" value="24" style="flex:1;"><input class="glass-input" placeholder="Country" value="India" style="flex:1;"></div>
+          <input class="glass-input" placeholder="Password" type="password" value="••••••••">
+          <div style="margin:8px 0;"><input class="glass-input" placeholder="Confirm Password" type="password" value="••••••••"></div>
+          <button class="btn-primary" onclick="showPage('home')"><i class="fas fa-user-plus"></i> Create Account</button>
+          <div style="text-align:center;margin-top:10px;"><span style="color:#aaa;">Already have account? </span><span style="color:#FF4D8D;font-weight:600;cursor:pointer;" onclick="showPage('login')">Login</span></div>
+        </div>
+      </div>
+
+      <!-- HOME -->
+      <div id="home" class="page"><div class="page-scroll">
+        <div class="flex space" style="margin-bottom:4px;"><div style="color:#fff;font-size:22px;font-weight:800;background:linear-gradient(135deg,#FF4D8D,#A855F7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">LiveKaro</div><div style="display:flex;gap:12px;color:#aaa;font-size:17px;"><i class="fas fa-search"></i><i class="fas fa-bell"></i><span class="coin-badge"><i class="fas fa-coins"></i> 240</span></div></div>
+        <div style="display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;" class="flex"><div class="story-ring"><img src="https://images.unsplash.com/photo-1511367461989-f85a21fda167?w=100&h=100&fit=crop&crop=face" alt="+"></div><div class="story-ring"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face" alt="u"></div><div class="story-ring"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" alt="u"></div><div class="story-ring"><img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=100&h=100&fit=crop&crop=face" alt="u"></div><div class="story-ring"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face" alt="u"></div></div>
+        <div class="feed-card"><div class="flex space"><div class="flex"><img class="avatar-sm" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face"><div><b style="color:#fff;">@sofia_rose</b><span style="color:#666;font-size:11px;display:block;">Paris, France</span></div></div><span class="badge-glow">VIP</span></div><div class="feed-img" style="margin-top:8px;"><img src="https://images.unsplash.com/photo-1519671482749-fd09be7ccef4?w=600&h=400&fit=crop" alt="post"></div><div class="flex" style="margin-top:6px;color:#aaa;gap:14px;"><i class="fas fa-heart" style="color:#FF4D8D;"></i> 1.2k <i class="fas fa-comment"></i> 84 <i class="fas fa-share"></i> 23 <i class="fas fa-bookmark"></i></div></div>
+        <div class="feed-card"><div class="flex space"><div class="flex"><img class="avatar-sm" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face"><div><b style="color:#fff;">@luna_moon</b><span style="color:#666;font-size:11px;display:block;">Bali, Indonesia</span></div></div><span class="badge-glow">💎</span></div><div class="feed-img" style="margin-top:8px;"><img src="https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?w=600&h=400&fit=crop" alt="post"></div><div class="flex" style="margin-top:6px;color:#aaa;gap:14px;"><i class="fas fa-heart" style="color:#FF4D8D;"></i> 3.4k <i class="fas fa-comment"></i> 210 <i class="fas fa-share"></i> 56 <i class="fas fa-bookmark"></i></div></div>
+        <div class="reel-box"><video src="https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" muted loop playsinline autoplay></video><div style="position:relative;z-index:2;text-align:center;color:#fff;background:rgba(0,0,0,0.3);padding:12px 20px;border-radius:40px;backdrop-filter:blur(4px);"><i class="fas fa-play-circle" style="font-size:32px;color:#FF4D8D;margin-right:8px;"></i> trending reels</div></div>
+      </div></div>
+
+      <!-- EXPLORE -->
+      <div id="explore" class="page"><div class="page-scroll">
+        <h3 style="color:#fff;font-weight:700;">Explore</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+          <div class="glass" style="padding:18px;text-align:center;color:#aaa;"><i class="fas fa-fire" style="color:#FF4D8D;font-size:24px;"></i><br>Trending</div>
+          <div class="glass" style="padding:18px;text-align:center;color:#aaa;"><i class="fas fa-map-pin" style="color:#A855F7;font-size:24px;"></i><br>Nearby</div>
+          <div class="glass" style="padding:18px;text-align:center;color:#aaa;"><i class="fas fa-star" style="color:#FFD700;font-size:24px;"></i><br>Popular</div>
+          <div class="glass" style="padding:18px;text-align:center;color:#aaa;"><i class="fas fa-broadcast" style="color:#6C4DFF;font-size:24px;"></i><br>Live</div>
+          <div class="glass" style="padding:18px;text-align:center;color:#aaa;"><i class="fas fa-user-tie" style="color:#FF6AA2;font-size:24px;"></i><br>Creators</div>
+          <div class="glass" style="padding:18px;text-align:center;color:#aaa;"><i class="fas fa-th-large" style="color:#FF4D8D;font-size:24px;"></i><br>Categories</div>
+        </div>
+      </div></div>
+
+      <!-- REELS -->
+      <div id="reels" class="page"><div class="page-scroll">
+        <h3 style="color:#fff;">Reels <i class="fas fa-music" style="color:#FF4D8D;"></i></h3>
+        <div class="reel-box" style="height:380px;position:relative;"><video src="https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4" muted loop playsinline autoplay style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;"></video><div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;width:100%;height:100%;padding:20px;background:linear-gradient(0deg,rgba(0,0,0,0.6),transparent);"><div style="display:flex;gap:20px;color:#fff;font-size:24px;margin-bottom:10px;"><i class="fas fa-heart" style="color:#FF4D8D;"></i><i class="fas fa-comment"></i><i class="fas fa-gift"></i><i class="fas fa-share"></i></div></div></div>
+        <div style="display:flex;justify-content:center;gap:12px;margin-top:8px;"><span class="badge-glow">❤️ Like</span><span class="badge-glow" style="background:linear-gradient(135deg,#A855F7,#6C4DFF);">Gift</span></div>
+      </div></div>
+
+      <!-- CHAT -->
+      <div id="chat" class="page"><div class="page-scroll">
+        <h3 style="color:#fff;">💬 Messages</h3>
+        <div class="glass" style="padding:14px;margin-top:4px;">
+          <div class="flex space" style="padding:8px 0;border-bottom:1px solid #222;"><div class="flex"><img class="chat-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&crop=face"><div><b style="color:#fff;">@sofia_rose</b><div style="color:#4caf50;font-size:11px;">online</div></div></div><span style="color:#666;">2m</span></div>
+          <div class="flex space" style="padding:8px 0;border-bottom:1px solid #222;"><div class="flex"><img class="chat-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face"><div><b style="color:#fff;">@luna_moon</b><div style="color:#888;font-size:11px;">typing...</div></div></div><span style="color:#666;">5m</span></div>
+          <div class="bubble-left" style="margin:8px 0;">Hey love! ❤️</div>
+          <div class="bubble-right">Hi babe ✨</div>
+          <div class="bubble-left" style="opacity:0.6;">typing...</div>
+          <div class="flex" sty
